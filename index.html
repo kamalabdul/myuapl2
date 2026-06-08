@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAAS UAPL Theory Quiz — Set 2</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #273449;
+    --accent: #a78bfa;
+    --accent2: #8b5cf6;
+    --good: #22c55e;
+    --bad: #ef4444;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, #0f172a 0%, #1a1430 100%);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 80px; }
+  header.hero { text-align: center; padding: 28px 16px 8px; }
+  header.hero h1 { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: .3px; }
+  header.hero p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  .progress-bar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(15,23,42,.92); backdrop-filter: blur(6px);
+    padding: 12px 16px; border-bottom: 1px solid var(--border); display: none;
+  }
+  .progress-track { height: 8px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg,var(--accent),var(--accent2)); transition: width .3s ease; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-top: 6px; }
+  #progressTimer.danger { color: var(--bad); font-weight: 700; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; margin: 16px 0; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  }
+  .start-grid { display: grid; gap: 14px; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .setting-row label { font-weight: 600; }
+  select { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: .95rem; }
+  .modules { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 8px; }
+  .chk { display: flex; align-items: center; gap: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: .9rem; }
+  .chk input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .toggle { display:flex; align-items:center; gap:8px; }
+  .toggle input { accent-color: var(--accent); width:18px; height:18px; }
+
+  .btn { cursor: pointer; border: none; border-radius: 10px; padding: 12px 22px; font-size: 1rem; font-weight: 600; background: linear-gradient(90deg,var(--accent),var(--accent2)); color: #1a0b3b; transition: transform .08s ease, filter .2s ease; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn.secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+
+  .qnum { font-size: .8rem; color: var(--accent); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+  .module-tag { float: right; font-size: .72rem; color: var(--muted); background: var(--card2); padding: 2px 8px; border-radius: 99px; }
+  .qtext { font-size: 1.12rem; font-weight: 600; margin: 8px 0 16px; }
+
+  .options { display: grid; gap: 10px; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; background: var(--card2); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.selected { border-color: var(--accent); background: #2a2150; }
+  .opt .letter { flex: 0 0 26px; height: 26px; width: 26px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-weight: 700; font-size: .85rem; border: 1px solid var(--border); }
+  .opt.selected .letter { background: var(--accent); color: #1a0b3b; border-color: var(--accent); }
+  .opt.correct { border-color: var(--good); background: rgba(34,197,94,.12); }
+  .opt.correct .letter { background: var(--good); color: #052e13; border-color: var(--good); }
+  .opt.wrong { border-color: var(--bad); background: rgba(239,68,68,.12); }
+  .opt.wrong .letter { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .opt.locked { cursor: default; }
+
+  .explain { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(167,139,250,.1); border: 1px solid rgba(167,139,250,.3); font-size: .9rem; }
+  .explain b { color: var(--accent); }
+
+  .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+
+  .score-ring { text-align: center; margin: 8px 0 18px; }
+  .score-big { font-size: 3rem; font-weight: 800; }
+  .score-sub { color: var(--muted); }
+  .pill { display: inline-block; padding: 4px 14px; border-radius: 99px; font-weight: 700; font-size: .9rem; }
+  .pill.pass { background: rgba(34,197,94,.18); color: var(--good); }
+  .pill.fail { background: rgba(239,68,68,.18); color: var(--bad); }
+  .review-item { border-bottom: 1px solid var(--border); padding: 14px 0; }
+  .review-item:last-child { border-bottom: none; }
+  .review-q { font-weight: 600; margin-bottom: 6px; }
+  .review-line { font-size: .9rem; margin: 2px 0; }
+  .review-exp { font-size: .85rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+  .tick { color: var(--good); font-weight: 700; }
+  .cross { color: var(--bad); font-weight: 700; }
+  .hidden { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: .78rem; margin-top: 30px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .jump button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer; font-size: .8rem; }
+  .jump button.answered { border-color: var(--accent); color: var(--accent); }
+  .jump button.correct { border-color: var(--good); color: var(--good); }
+  .jump button.wrong { border-color: var(--bad); color: var(--bad); }
+  .jump button.current { background: var(--accent); color: #1a0b3b; border-color: var(--accent); }
+
+  .hist-row { display:flex; justify-content:space-between; gap:10px; font-size:.85rem; padding:8px 0; border-bottom:1px solid var(--border); }
+  .hist-row:last-child { border-bottom:none; }
+  .hist-row .pct { font-weight:700; }
+  .clear-link { color: var(--muted); font-size:.78rem; cursor:pointer; text-decoration:underline; }
+  h3.sec { margin: 0 0 10px; font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-meta"><span id="progressText">0 / 0</span><span id="progressTimer">00:00</span></div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>🛩️ CAAS UAPL Theory Quiz — Set 2</h1>
+    <p>A second bank of 50 practice questions from Modules 1–6</p>
+  </header>
+
+  <section id="startScreen" class="card">
+    <div class="start-grid">
+      <div class="setting-row">
+        <label>Number of questions</label>
+        <select id="numQuestions">
+          <option value="10">10 (quick)</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="50" selected>50 (full)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>Question order</label>
+        <select id="orderMode">
+          <option value="shuffle" selected>Shuffle</option>
+          <option value="ordered">In module order</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>Feedback mode</label>
+        <select id="feedbackMode">
+          <option value="end" selected>Review at the end</option>
+          <option value="instant">Instant (show answer as you go)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label class="toggle"><input type="checkbox" id="timedMode"> Timed mode (auto-submit)</label>
+        <select id="timeLimit">
+          <option value="600">10 min</option>
+          <option value="900" selected>15 min</option>
+          <option value="1800">30 min</option>
+          <option value="3600">60 min</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-weight:600; display:block; margin-bottom:8px;">Modules to include</label>
+        <div class="modules" id="moduleChecks"></div>
+      </div>
+      <div style="text-align:center; margin-top:8px;">
+        <button class="btn" id="startBtn">Start Quiz →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="historyCard" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 class="sec">📊 Your recent attempts</h3>
+      <span class="clear-link" id="clearHist">clear</span>
+    </div>
+    <div id="historyList"></div>
+  </section>
+
+  <section id="quizScreen" class="hidden">
+    <div class="card" id="questionCard"></div>
+    <div class="nav">
+      <button class="btn secondary" id="prevBtn">← Previous</button>
+      <button class="btn" id="nextBtn">Next →</button>
+    </div>
+    <div class="card">
+      <div style="font-size:.8rem; color:var(--muted); margin-bottom:6px;">Jump to question</div>
+      <div class="jump" id="jumpNav"></div>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="hidden">
+    <div class="card">
+      <div class="score-ring">
+        <div class="score-big" id="scoreBig">0%</div>
+        <div class="score-sub" id="scoreSub">0 / 0 correct</div>
+        <div style="margin-top:10px;"><span class="pill" id="passPill"></span></div>
+        <div class="score-sub" id="timeSpent" style="margin-top:8px;"></div>
+      </div>
+      <div id="moduleBreakdown" style="margin:18px 0;"></div>
+      <div style="text-align:center; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn" id="retryBtn">Try Again</button>
+        <button class="btn secondary" id="reviewToggle">Show Review</button>
+      </div>
+    </div>
+    <div class="card hidden" id="reviewCard">
+      <h3 class="sec">Review</h3>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+  <footer>
+    Educational practice quiz generated from the UAPL Theory Course material.<br>
+    Always refer to official CAAS ANR-101 and Advisory Circulars for authoritative information.
+  </footer>
+</div>
+
+<script>
+// ---------- Question bank (Set 2 — all new) ----------
+const QUESTIONS = [
+  // Module 1 — General UAS Knowledge
+  {m:"Module 1", q:"An \"Aeroplane\" is defined as a power-driven heavier-than-air aircraft that derives its lift from:", o:["Reactions of the air on one or more rotors","Aerodynamic reactions on surfaces which remain fixed","Engine-driven lift devices only","Being lighter than air"], a:1, e:"An aeroplane (fixed-wing) derives lift from aerodynamic reactions on surfaces that remain fixed under given flight conditions, unlike a rotorcraft which uses rotors."},
+  {m:"Module 1", q:"An airship is classified as:", o:["A power-driven lighter-than-air aircraft","A heavier-than-air rotorcraft","A powered-lift aircraft","A fixed-wing aeroplane"], a:0, e:"An airship is a power-driven lighter-than-air aircraft."},
+  {m:"Module 1", q:"Configuring battery cells in series will:", o:["Increase the capacity (mAh)","Increase the voltage","Reduce the C rating","Have no effect"], a:1, e:"Cells in series add their voltages; cells in parallel add their capacities."},
+  {m:"Module 1", q:"A fully charged 3-cell (3S) LiPo battery measures approximately:", o:["11.1 V","3.7 V","12.6 V","9.0 V"], a:2, e:"Each cell charges to 4.2 V, so 3S fully charged = 3 × 4.2 = 12.6 V (nominal is 11.1 V)."},
+  {m:"Module 1", q:"The recommended safe charging current for a LiPo battery is no more than:", o:["1C","5C","10C","30C"], a:0, e:"Charge LiPo batteries at no more than 1C, using an approved LiPo charger, never unattended."},
+  {m:"Module 1", q:"The Electronic Speed Controller (ESC) is used to:", o:["Stabilise the camera gimbal","Vary an electric motor's speed (and must be paired with a motor)","Store the home point for RTH","Distribute power to all components"], a:1, e:"The ESC varies a motor's speed and must always be paired with a motor matched to its current rating."},
+  {m:"Module 1", q:"Which onboard sensor determines the UA's height by sensing atmospheric pressure?", o:["Magnetometer","Barometer (pressure sensor)","Accelerometer","GPS antenna"], a:1, e:"The barometer (pressure sensor) measures atmospheric pressure, which changes with height, to determine altitude."},
+  {m:"Module 1", q:"The magnetometer on a UA functions as:", o:["A speed sensor","An electronic compass determining heading to magnetic north","A barometric altimeter","A collision-avoidance radar"], a:1, e:"The magnetometer is an electronic compass that finds the heading to magnetic north. It is sensitive to local magnetic fields, so regular calibration is important."},
+  {m:"Module 1", q:"On a multirotor, adjacent motors spin in opposite directions in order to:", o:["Save battery power","Provide the counter-torque effect","Increase maximum altitude","Reduce radio interference"], a:1, e:"Adjacent motors spin in opposite directions so their torques cancel (counter-torque), keeping the airframe from spinning."},
+  // Module 2 — Principles of Flight
+  {m:"Module 2", q:"According to Newton's second law, force is calculated as:", o:["Force = mass ÷ acceleration","Force = mass × acceleration","Force = weight × gravity","Force = velocity × time"], a:1, e:"Force = mass × acceleration. 1 newton accelerates a 1 kg mass at 1 m/s²."},
+  {m:"Module 2", q:"Weight is correctly expressed as:", o:["Weight = mass × gravitational field strength (g)","Weight = mass ÷ g","Weight = mass only","Weight = lift × drag"], a:0, e:"Weight = mass × g. Mass (kg) is the amount of matter; weight (newtons) is the gravitational force on that mass."},
+  {m:"Module 2", q:"In a 60° banked turn, the load on the wings or propellers is approximately:", o:["Halved","Unchanged","Doubled","Reduced to zero"], a:2, e:"A 60° bank doubles the load factor — a 25 kg UA's wings must generate lift to support 50 kg."},
+  {m:"Module 2", q:"As the angle of attack increases, the centre of pressure:", o:["Moves rearward","Moves forward","Stays fixed","Disappears"], a:1, e:"Increasing AoA moves the centre of pressure forward; decreasing it moves rearward. Since the CG is fixed, this affects stability."},
+  {m:"Module 2", q:"Lift is proportional to:", o:["The square of the airspeed (v²)","The cube of the airspeed","The inverse of airspeed","Weight only"], a:0, e:"At constant AoA, lift is proportional to the square of airspeed (L ∝ v²)."},
+  {m:"Module 2", q:"The ailerons control rotation of the aircraft about which axis?", o:["Lateral axis (pitch)","Vertical axis (yaw)","Longitudinal axis (roll)","No axis"], a:2, e:"Ailerons produce roll about the longitudinal axis. Elevators = pitch (lateral axis); rudder = yaw (vertical axis)."},
+  {m:"Module 2", q:"In aeroplane spin recovery, the \"PARE\" acronym stands for:", o:["Power idle, Ailerons neutral, Rudder opposite, Elevator forward","Pitch up, Add power, Roll, Engage","Power up, Ailerons right, Rudder neutral, Engine off","Pause, Assess, React, Exit"], a:0, e:"PARE: Power to idle, Ailerons neutral, Rudder opposite the spin, Elevator forward — to break the stall on both wings."},
+  {m:"Module 2", q:"Ground effect is generally experienced when the aircraft is within approximately:", o:["Ten wingspans of the ground","One-half the wingspan above the ground","100 metres of the ground","Any altitude"], a:1, e:"Within about half the wingspan of the ground, drag is reduced by interaction between the ground, vortices and downwash, cushioning the aircraft."},
+  // Module 3 — Air Law
+  {m:"Module 3", q:"The Air Navigation Act (ANA) 1966 provides for the implementation of Singapore's obligations under:", o:["The Workplace Safety and Health Act","The Chicago Convention","The Private Education Act","IMDA's SRD framework"], a:1, e:"The ANA 1966 implements Singapore's obligations under the Chicago Convention and other international civil-aviation agreements."},
+  {m:"Module 3", q:"An Advisory Circular is best described as a document that:", o:["Is passed by Parliament","Provides guidance to the industry on procedures","Carries the force of law with penalties","Registers a UA"], a:1, e:"An Advisory Circular gives guidance on complying with regulations. An Act is passed by the legislature; Regulations are prescriptive and carry the force of law."},
+  {m:"Module 3", q:"A UA Basic Training (UABT) certificate is required for recreational/educational operation of a UA with a total mass:", o:["Below 250 g","Above 1.5 kg up to 7 kg","Above 25 kg","Of any mass"], a:1, e:"A UABT certificate (for those 16+) is needed to operate a UA above 1.5 kg and up to 7 kg for recreation or education."},
+  {m:"Module 3", q:"An Operator Permit (OP) issued by CAAS is valid for up to:", o:["1 month","6 months","1 year","4 years"], a:2, e:"An Operator Permit is valid for up to 1 year and assesses organisational set-up, safety, airworthiness and personnel competency."},
+  {m:"Module 3", q:"A Singapore citizen or Permanent Resident may purchase up to how many UA registration labels?", o:["1","3","5","Unlimited"], a:2, e:"Citizens/PRs may buy up to 5 labels; a non-citizen/non-PR may buy only 1. More requires a case-by-case CAAS request."},
+  {m:"Module 3", q:"Operating an unregistered UA with a total weight above 250 g can result in a fine of up to:", o:["$1,000","$10,000 or 6 months imprisonment","$100,000 or 5 years imprisonment","No penalty"], a:1, e:"Operating an unregistered registrable UA (>250 g) can incur a fine up to $10,000, imprisonment up to 6 months, or both."},
+  {m:"Module 3", q:"Which Activity Permit applies to ALL non-recreation/non-education (business) UA operations?", o:["Class 1 AP","Class 2 AP","No permit needed","UABT only"], a:0, e:"A Class 1 AP (and a valid OP) is required for all business operations, recreational UA over 25 kg, and educational UA over 7 kg."},
+  {m:"Module 3", q:"Under Section 34 (absolute prohibition on dangerous materials), the penalty on conviction can be up to:", o:["$5,000 fine","$20,000 fine","$100,000 fine or 5 years imprisonment","A warning only"], a:2, e:"Carrying a prohibited item on a UA is an arrestable offence with a penalty up to $100,000 fine or 5 years imprisonment."},
+  {m:"Module 3", q:"The ANR-101 (2019) is organised into how many parts?", o:["Three","Five","Seven","Ten"], a:2, e:"ANR-101 has seven parts, covering preliminary matters, general rules, training organisations, licensing, registration, miscellaneous, and transitional provisions."},
+  // Module 4 — Navigation & Meteorology
+  {m:"Module 4", q:"The Earth is divided into how many UTM longitudinal zones, each 6° wide?", o:["20","30","60","360"], a:2, e:"There are 60 UTM longitudinal zones (360° ÷ 6° = 60), numbered 1–60 starting at 180°W."},
+  {m:"Module 4", q:"The ionosphere, which slows GNSS signals and introduces error, lies approximately:", o:["0–8 km above the surface","8–14 km above the surface","75–1000 km above the surface","Beyond 36,000 km"], a:2, e:"The ionosphere (≈75–1000 km up) contains charged ions that slow GNSS signals. The troposphere (≈8–14 km) causes errors via temperature, pressure and humidity."},
+  {m:"Module 4", q:"Real Time Kinematics (RTK) positioning can achieve accuracy at the level of:", o:["Tens of metres","A few metres","Centimetres","Kilometres"], a:2, e:"RTK uses carrier-phase measurements to reach centimetre-level accuracy, but needs a reference station relatively close to the user."},
+  {m:"Module 4", q:"LIDAR determines distance by:", o:["Measuring reflected sound waves","Illuminating the target with laser light and measuring the reflected light","Comparing two camera images","Sensing magnetic fields"], a:1, e:"LIDAR illuminates a target with laser light and measures the reflected light/return time to build 3-D representations."},
+  {m:"Module 4", q:"An ultrasonic sensor determines distance using:", o:["Reflected sound waves","Infrared light","Laser pulses","GPS signals"], a:0, e:"Ultrasonic sensors (used for altitude hold or obstacle avoidance) measure the time for reflected sound waves to return."},
+  {m:"Module 4", q:"Cirrus clouds are:", o:["Low, puffy cotton-like clouds","High-level wispy clouds made of ice crystals","Thunderstorm clouds spanning all levels","Uniform low layers"], a:1, e:"Cirrus clouds are high-level, thin and wispy, made of ice crystals rather than water droplets."},
+  {m:"Module 4", q:"Which THREE ingredients are required for thunderstorm development?", o:["Moisture, an unstable lapse rate, and a lifting force","Cold air, high pressure, and clear skies","Wind, fog, and sunshine","Snow, hail, and lightning"], a:0, e:"Thunderstorms need sufficient water vapour (moisture), an unstable lapse rate (warm rising air), and a lifting force."},
+  {m:"Module 4", q:"A Terminal Aerodrome Forecast (TAF) is typically issued:", o:["Every half hour","Every 6 hours, covering 24 hours","Once a day","Only when weather deteriorates"], a:1, e:"A TAF is issued every 6 hours and forecasts conditions for the next 24 hours. A METAR is a routine observation issued about every half hour/hour."},
+  // Module 5 — Human Factors
+  {m:"Module 5", q:"In the SHELL model, \"Liveware\" represents:", o:["The software","The hardware","The human (the central component)","The environment"], a:2, e:"In the SHELL model, Liveware is the human — the central component interacting with Software, Hardware, Environment and other Liveware."},
+  {m:"Module 5", q:"Under ANR-91, a pilot must not perform pilot duties if breath alcohol exceeds:", o:["0.02 grams per 210 litres of breath","0.08 grams per 100 ml","0.35 grams per litre","1.0 gram per 210 litres"], a:0, e:"Per ANR-91, a person must not act as a pilot with more than 0.02 grams of alcohol per 210 litres of breath."},
+  {m:"Module 5", q:"The penalty for operating a UA under the influence of a psychoactive substance (first offence) is up to:", o:["$5,000 fine","$50,000 fine or 2 years imprisonment","$100,000 fine or 5 years imprisonment","A warning"], a:1, e:"First offence: up to $50,000 fine or 2 years imprisonment, or both. Second/subsequent: up to $100,000 or 5 years."},
+  {m:"Module 5", q:"The \"false horizon\" illusion can be caused by:", o:["Staring at a single stationary light","A sloping cloud formation or geometric patterns of ground lights","Bright sunlight reflecting off water","Looking at flight instruments"], a:1, e:"A sloping cloud, obscured horizon, or geometric ground-light patterns can create a false horizon, leading the pilot to misalign the UA."},
+  {m:"Module 5", q:"To cope with visual illusions in flight, a pilot should:", o:["Trust sensory perception over the instruments","Trust the flight instruments and disregard misleading sensory perception","Stare at a fixed reference light","Fly faster to regain orientation"], a:1, e:"Be proficient with and trust the flight instruments, disregarding deceptive sensory perceptions that cause spatial disorientation."},
+  {m:"Module 5", q:"The recommended amount of daily sleep to manage fatigue is:", o:["3 to 4 hours","8 to 9 hours","12 to 14 hours","As little as possible"], a:1, e:"Eight to nine hours of daily sleep is recommended, along with controlling the sleep environment, exercise and a proper diet."},
+  {m:"Module 5", q:"Stress is best defined as:", o:["The body's reaction to a change in environment","A type of visual illusion","A medication side effect","A failure of the flight controller"], a:0, e:"Stress is the body's reaction to a change in environment; it raises alertness but can impair judgement and precision."},
+  {m:"Module 5", q:"Which of the following medications should NOT be consumed prior to flying a UA?", o:["Antihistamines (cold relief)","Vitamin C","Drinking water","Plain food"], a:0, e:"Antihistamines, tranquilizers, stimulants, analgesics and others can impair judgement/flying ability and should be avoided before flight."},
+  // Module 6 — UA Safety & Operations
+  {m:"Module 6", q:"The PAVE checklist stands for:", o:["Pilot, Aircraft, enVironment, External pressures","Plan, Assess, Verify, Execute","Power, Altitude, Velocity, Endurance","Perceive, Act, Verify, Evaluate"], a:0, e:"PAVE = Pilot, Aircraft, enVironment, External pressures — used to identify and mitigate flight risks."},
+  {m:"Module 6", q:"The hazardous attitude \"Macho\" is countered by the antidote:", o:["\"It could happen to me\"","\"Taking chances is foolish\"","\"Follow the rules\"","\"I am not helpless\""], a:1, e:"Macho (\"I can do it\") is countered by \"Taking chances is foolish.\""},
+  {m:"Module 6", q:"\"Get-home-itis\" and completion bias refer to:", o:["A mechanical failure of the motors","Being blinded by the desire to finish the job/mission","A GPS positioning error","A type of cloud formation"], a:1, e:"Get-home-itis/completion bias is the urge to finish a mission despite rising risk — nothing is worth damaging property, hurting people, or losing the UA."},
+  {m:"Module 6", q:"During an in-flight emergency, the correct order of priorities is:", o:["Communicate, then aviate, then manage","Aviate (keep flying), then manage the emergency, then communicate","Photograph, then land, then report","Switch off transmitter first"], a:1, e:"Always keep flying/controlling the aircraft first, then manoeuvre to handle the emergency, and communicate last."},
+  {m:"Module 6", q:"In risk assessment, a \"High\" risk level means that:", o:["No action is needed","Operations may continue with caution","Operations must cease until the risk is reduced to at least Medium","The flight is automatically approved"], a:2, e:"A High risk requires that operations cease until the risk is reduced to at least the Medium level."},
+  {m:"Module 6", q:"Risk mitigation (risk control) measures aim to:", o:["Increase flight time","Reduce the probability and/or the severity of the risk","Eliminate the need for permits","Improve image quality"], a:1, e:"Risk mitigation reduces the probability and/or the severity of a risk — e.g. for a 'Remote and Hazardous' event, lower the severity, the probability, or both."},
+  {m:"Module 6", q:"During the in-flight check, you should hover over the take-off position for:", o:["1–2 seconds","15–30 seconds to check for vibrations","5 minutes","Until the battery is half empty"], a:1, e:"Hover over the take-off spot for 15–30 seconds to check for vibrations (loose/faulty motors or props) and confirm correct response to throttle, pitch, roll and yaw."},
+  {m:"Module 6", q:"After a flight, a normal, healthy battery should feel:", o:["Cold","Warm but not hot","Very hot","Bloated"], a:1, e:"During the post-flight check, the battery should be warm but not hot. A hot or bloated battery is a warning sign."},
+  {m:"Module 6", q:"Which document keeps track of component life, problems and replacements (rather than flight hours)?", o:["Flight log","Maintenance log","METAR","Activity Permit"], a:1, e:"The maintenance log tracks problems, component replacements and component life/service limits; the flight log tracks flight activities, hours and battery usage."},
+];
+
+const ALL_MODULES = [...new Set(QUESTIONS.map(q => q.m))];
+const LETTERS = ["A","B","C","D"];
+const PASS_MARK = 70; // %
+const HIST_KEY = "uapl_quiz2_history_v1";
+
+let quiz = [], answers = [], current = 0;
+let timerInt = null, startTime = 0;
+let feedbackMode = "end", revealed = [];
+let timed = false, timeLimit = 0, ended = false;
+
+const el = id => document.getElementById(id);
+const startScreen = el("startScreen"), quizScreen = el("quizScreen"), resultScreen = el("resultScreen");
+
+const moduleChecks = el("moduleChecks");
+ALL_MODULES.forEach(m => {
+  const label = document.createElement("label");
+  label.className = "chk";
+  label.innerHTML = `<input type="checkbox" value="${m}" checked> ${m}`;
+  moduleChecks.appendChild(label);
+});
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+function loadHistory(){ try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch(e){ return []; } }
+function saveHistory(list){ try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); } catch(e){} }
+function renderHistory(){
+  const list = loadHistory();
+  const card = el("historyCard");
+  if(list.length === 0){ card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  el("historyList").innerHTML = list.slice(-10).reverse().map(h => `
+    <div class="hist-row">
+      <span>${h.date}</span><span>${h.correct}/${h.total}</span>
+      <span class="pct" style="color:${h.pct>=PASS_MARK?'var(--good)':'var(--bad)'}">${h.pct}%</span>
+    </div>`).join("");
+}
+el("clearHist").addEventListener("click", () => { if(confirm("Clear all saved attempts?")){ saveHistory([]); renderHistory(); }});
+
+el("startBtn").addEventListener("click", () => {
+  const selectedModules = [...moduleChecks.querySelectorAll("input:checked")].map(i=>i.value);
+  if(selectedModules.length === 0){ alert("Please select at least one module."); return; }
+  let pool = QUESTIONS.filter(q => selectedModules.includes(q.m)).map(q => ({...q}));
+  if(el("orderMode").value === "shuffle") shuffle(pool);
+  const n = Math.min(parseInt(el("numQuestions").value,10), pool.length);
+  quiz = pool.slice(0, n);
+  answers = new Array(quiz.length).fill(null);
+  revealed = new Array(quiz.length).fill(false);
+  current = 0; ended = false;
+  feedbackMode = el("feedbackMode").value;
+  timed = el("timedMode").checked;
+  timeLimit = parseInt(el("timeLimit").value,10);
+
+  startScreen.classList.add("hidden");
+  el("historyCard").classList.add("hidden");
+  resultScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+  el("progressBar").style.display = "block";
+
+  startTime = Date.now();
+  clearInterval(timerInt);
+  timerInt = setInterval(updateTimer, 1000);
+
+  buildJumpNav();
+  render();
+});
+
+function updateTimer(){
+  const elapsed = Math.floor((Date.now()-startTime)/1000);
+  const t = el("progressTimer");
+  if(timed){
+    const remain = Math.max(0, timeLimit - elapsed);
+    const mm = String(Math.floor(remain/60)).padStart(2,"0");
+    const ss = String(remain%60).padStart(2,"0");
+    t.textContent = `⏳ ${mm}:${ss}`;
+    t.classList.toggle("danger", remain <= 60);
+    if(remain <= 0){ finish(true); }
+  } else {
+    const mm = String(Math.floor(elapsed/60)).padStart(2,"0");
+    const ss = String(elapsed%60).padStart(2,"0");
+    t.textContent = `${mm}:${ss}`;
+  }
+}
+
+function buildJumpNav(){
+  const nav = el("jumpNav"); nav.innerHTML = "";
+  quiz.forEach((_, i) => {
+    const b = document.createElement("button");
+    b.textContent = i+1;
+    b.addEventListener("click", () => { current = i; render(); });
+    nav.appendChild(b);
+  });
+}
+function refreshJumpNav(){
+  [...el("jumpNav").children].forEach((b,i) => {
+    b.className = "";
+    if(i === current) b.classList.add("current");
+    else if(feedbackMode === "instant" && revealed[i]) b.classList.add(answers[i]===quiz[i].a ? "correct" : "wrong");
+    else if(answers[i] !== null) b.classList.add("answered");
+  });
+}
+
+function render(){
+  const item = quiz[current];
+  const card = el("questionCard");
+  const isRevealed = feedbackMode === "instant" && revealed[current];
+  card.innerHTML = `
+    <div class="qnum">Question ${current+1} of ${quiz.length}
+      <span class="module-tag">${item.m}</span></div>
+    <div class="qtext">${item.q}</div>
+    <div class="options">
+      ${item.o.map((opt,i)=>{
+        let cls = "opt";
+        if(isRevealed){ cls += " locked"; if(i === item.a) cls += " correct"; else if(i === answers[current]) cls += " wrong"; }
+        else if(answers[current]===i){ cls += " selected"; }
+        return `<label class="${cls}" data-i="${i}"><span class="letter">${LETTERS[i]}</span><span>${opt}</span></label>`;
+      }).join("")}
+    </div>
+    ${isRevealed ? `<div class="explain"><b>${answers[current]===item.a?'✓ Correct.':'✗ Correct answer: '+LETTERS[item.a]+'.'}</b> ${item.e}</div>` : ""}
+  `;
+  if(!isRevealed){
+    card.querySelectorAll(".opt").forEach(o => {
+      o.addEventListener("click", () => {
+        answers[current] = parseInt(o.dataset.i,10);
+        if(feedbackMode === "instant") revealed[current] = true;
+        render();
+      });
+    });
+  }
+  const answered = answers.filter(a=>a!==null).length;
+  el("progressFill").style.width = (answered/quiz.length*100)+"%";
+  el("progressText").textContent = `${answered} / ${quiz.length} answered`;
+  el("prevBtn").disabled = current === 0;
+  el("nextBtn").textContent = current === quiz.length-1 ? "Finish ✓" : "Next →";
+  refreshJumpNav();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+el("prevBtn").addEventListener("click", () => { if(current>0){ current--; render(); }});
+el("nextBtn").addEventListener("click", () => {
+  if(current < quiz.length-1){ current++; render(); } else finish(false);
+});
+
+function finish(auto){
+  if(ended) return;
+  if(!auto){
+    const unanswered = answers.filter(a=>a===null).length;
+    if(unanswered>0 && !confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+  }
+  ended = true;
+  clearInterval(timerInt);
+  const correct = quiz.reduce((acc,q,i)=> acc + (answers[i]===q.a ? 1 : 0), 0);
+  const pct = Math.round(correct/quiz.length*100);
+  el("scoreBig").textContent = pct+"%";
+  el("scoreSub").textContent = `${correct} / ${quiz.length} correct`;
+  const pass = pct >= PASS_MARK;
+  const pill = el("passPill");
+  pill.textContent = (auto ? "TIME UP — " : "") + (pass ? "PASS" : "KEEP PRACTISING");
+  pill.className = "pill " + (pass ? "pass" : "fail");
+  const s = Math.floor((Date.now()-startTime)/1000);
+  el("timeSpent").textContent = `Time: ${Math.floor(s/60)}m ${s%60}s`;
+
+  const byMod = {};
+  quiz.forEach((q,i)=>{ (byMod[q.m] = byMod[q.m] || {c:0,t:0}); byMod[q.m].t++; if(answers[i]===q.a) byMod[q.m].c++; });
+  el("moduleBreakdown").innerHTML = `<h3 class="sec">By module</h3>` + Object.entries(byMod).map(([m,v])=>{
+    const p = Math.round(v.c/v.t*100);
+    return `<div class="hist-row"><span>${m}</span><span>${v.c}/${v.t}</span><span class="pct" style="color:${p>=PASS_MARK?'var(--good)':'var(--bad)'}">${p}%</span></div>`;
+  }).join("");
+
+  el("reviewList").innerHTML = quiz.map((q,i)=>{
+    const ua = answers[i], ok = ua === q.a;
+    return `<div class="review-item">
+      <div class="review-q">${i+1}. ${q.q} <span class="module-tag">${q.m}</span></div>
+      <div class="review-line">${ok?'<span class="tick">✓ Correct</span>':'<span class="cross">✗ Incorrect</span>'}</div>
+      <div class="review-line">Your answer: ${ua!==null ? LETTERS[ua]+". "+q.o[ua] : '<em>(blank)</em>'}</div>
+      ${ok?'':`<div class="review-line">Correct answer: <span class="tick">${LETTERS[q.a]}. ${q.o[q.a]}</span></div>`}
+      <div class="review-exp">${q.e}</div>
+    </div>`;
+  }).join("");
+
+  const hist = loadHistory();
+  const d = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  hist.push({ date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`, correct, total:quiz.length, pct });
+  saveHistory(hist.slice(-50));
+
+  quizScreen.classList.add("hidden");
+  el("progressBar").style.display = "none";
+  resultScreen.classList.remove("hidden");
+  el("reviewCard").classList.add("hidden");
+  el("reviewToggle").textContent = "Show Review";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+el("reviewToggle").addEventListener("click", () => {
+  const hidden = el("reviewCard").classList.toggle("hidden");
+  el("reviewToggle").textContent = hidden ? "Show Review" : "Hide Review";
+});
+el("retryBtn").addEventListener("click", () => {
+  resultScreen.classList.add("hidden");
+  startScreen.classList.remove("hidden");
+  renderHistory();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+renderHistory();
+</script>
+</body>
+</html>
